@@ -1,4 +1,5 @@
 export const GAME = "https://tggame.markol.fun/";
+export const PROXY = "https://pr-tggame.markol.fun/";
 export const BOT = "YutownGameBot";
 export const menu = { type: "web_app", text: "Играть", web_app: { url: GAME } };
 export const webhookPath = "/telegram";
@@ -29,6 +30,20 @@ export function reply(update) {
     },
   };
 }
+async function healthy(base) {
+  try {
+    const response = await fetch(new URL("api/health", base), {
+      signal: AbortSignal.timeout(2500),
+      redirect: "error",
+      headers: { "Cache-Control": "no-cache" },
+    });
+    if (!response.ok) return false;
+    const data = await response.json();
+    return data.ok === true && data.mode === "telegram";
+  } catch {
+    return false;
+  }
+}
 export default {
   async fetch(req, env) {
     const path = new URL(req.url).pathname;
@@ -55,6 +70,15 @@ export default {
     }
     const payload = reply(update);
     if (!payload) return new Response(null, { status: 204 });
+    const [proxyOK, directOK] = await Promise.all([healthy(PROXY), healthy(GAME)]);
+    const selected = proxyOK ? PROXY : directOK ? GAME : PROXY;
+    const alternate = selected === PROXY ? GAME : PROXY;
+    payload.reply_markup.inline_keyboard = [
+      [{ text: "🎮 Играть в Yutown", web_app: { url: selected } }],
+      [{ text: "🔄 Другой адрес", web_app: { url: alternate } }],
+    ];
+    if (!proxyOK && !directOK)
+      payload.text += "\n\n⚠️ Сервер временно не отвечает. Попробуй чуть позже.";
     try {
       const result = await fetch(
         "https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendMessage",
@@ -64,7 +88,18 @@ export default {
           body: JSON.stringify(payload),
         },
       );
-      if (result.ok || result.status === 403 || result.status === 400)
+      if (result.ok) {
+        try {
+          await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/setChatMenuButton", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: payload.chat_id, menu_button: { ...menu, web_app: { url: selected } } }),
+            signal: AbortSignal.timeout(2500),
+          });
+        } catch {}
+        return new Response(null, { status: 204 });
+      }
+      if (result.status === 403 || result.status === 400)
         return new Response(null, { status: 204 });
     } catch {}
     return new Response(null, { status: 503 });
