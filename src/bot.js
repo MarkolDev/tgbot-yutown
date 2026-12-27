@@ -77,8 +77,6 @@ export default {
       [{ text: "🎮 Играть в Yutown", web_app: { url: selected } }],
       [{ text: "🔄 Другой адрес", web_app: { url: alternate } }],
     ];
-    if (!proxyOK && !directOK)
-      payload.text += "\n\n⚠️ Сервер временно не отвечает. Попробуй чуть позже.";
     try {
       const result = await fetch(
         "https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendMessage",
