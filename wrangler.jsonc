@@ -1,0 +1,8 @@
+{
+  "name": "yutown-game-bot",
+  "main": "src/index.js",
+  "compatibility_date": "2025-11-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+}

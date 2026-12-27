@@ -1,7 +1,12 @@
 # Yutown Telegram Worker
 
-Telegram bot/Cloudflare Worker for **@YutownGameBot**.
+Telegram bot / Cloudflare Worker for **@YutownGameBot**.
 
-This repository is for the Telegram webhook and launch flow. The game server is in `MarkolDev/gamelogic-yutown`.
+- Game: https://tggame.markol.fun/
+- Cloudflare Worker: `yutown-game-bot`, webhook path `/telegram`
+- Commands: `/start`, `/play`, `/help`
+- Configure Cloudflare **Secrets** `BOT_TOKEN` and `WEBHOOK_SECRET` (never commit these).
+- Companion game repository: https://github.com/MarkolDev/gamelogic-yutown
 
-Runtime secrets `BOT_TOKEN` and `WEBHOOK_SECRET` must be configured in Cloudflare; never commit them.
+Install with `npm install`, then `npm run check` and `npm run deploy`.
+The original release archive contains a full pinned dependency lockfile which has not been published here yet.
